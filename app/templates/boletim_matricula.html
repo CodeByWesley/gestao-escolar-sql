@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_matricula, status_media as badge_media %}
+{% block title %}Notas — {{ cabecalho.nome_aluno }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Boletim — {{ cabecalho.nome_aluno }}</h1>
+        <p class="subtitle">{{ cabecalho.nome_curso }} · {{ cabecalho.ano }}/{{ cabecalho.semestre }}</p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('boletim_aluno', aluno_id=cabecalho.id_aluno) }}">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body d-flex flex-wrap gap-4">
+        <div>
+            <small class="text-muted d-block kpi-label">Situação da matrícula</small>
+            {{ status_matricula(cabecalho.status_matricula) }}
+        </div>
+        <div>
+            <small class="text-muted d-block kpi-label">Média geral</small>
+            <strong style="font-size: 1.4rem;">{{ media if media is not none else '—' }}</strong>
+        </div>
+        <div>
+            <small class="text-muted d-block kpi-label">Status</small>
+            {{ badge_media(status_media) }}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 align-items-start">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Notas lançadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Avaliação</th><th>Tipo</th><th>Data</th><th>Peso</th><th>Nota</th><th>Obs.</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for n in notas %}
+                    <tr>
+                        <td>{{ n.titulo }}</td>
+                        <td>{{ n.tipo }}</td>
+                        <td>{{ n.data_avaliacao }}</td>
+                        <td>{{ n.peso }}</td>
+                        <td><strong>{{ n.nota }}</strong></td>
+                        <td class="text-muted small">{{ n.observacao or '—' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted text-center py-4">Nenhuma nota lançada.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Lançar / atualizar nota</div>
+            <div class="card-body">
+                {% if pendentes %}
+                <form method="post" action="{{ url_for('lancar_nota', matricula_id=cabecalho.id_matricula) }}">
+                    <div class="mb-2">
+                        <label class="form-label">Avaliação</label>
+                        <select name="avaliacao_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for p in pendentes %}
+                            <option value="{{ p.id_avaliacao }}">
+                                {{ p.titulo }} ({{ p.tipo }}, {{ p.data_avaliacao }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Nota (0–10)</label>
+                        <input name="nota" type="number" step="0.01" min="0" max="10"
+                               class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Observação</label>
+                        <input name="observacao" class="form-control">
+                    </div>
+                    <button class="btn btn-primary w-100">Salvar nota</button>
+                </form>
+                {% else %}
+                <p class="text-muted small mb-0">Todas as avaliações desta turma já possuem nota.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

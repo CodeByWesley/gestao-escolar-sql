@@ -1,61 +1,113 @@
-<div align="center">
+# Gestão Escolar — SQL
 
-# `// Banco de Dados Escolar — Projeto de Estudo SQL`
+Sistema web de gestão escolar com backend em **Flask**, banco de dados relacional **MySQL 8.0** (via Docker) e frontend server-side com **Jinja2 + Bootstrap 5**. Projeto de estudo focado em modelagem relacional, integridade referencial e desenvolvimento full-stack.
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Silkscreen&weight=400&size=14&duration=2600&pause=900&color=FF007F&center=true&vCenter=true&width=720&lines=GESTAO-ESCOLAR-SQL+//+MODELAGEM+DE+BANCO+DE+DADOS;ESQUEMA+RELACIONAL+%7C+NORMALIZACAO+%7C+SQL+%7C+MYSQL;ALUNOS+%7C+CURSOS+%7C+TURMAS+%7C+MATRICULAS" alt="Typing SVG" />
-</a>
+## Funcionalidades
 
-</div>
+- **Dashboard** — contadores de alunos, turmas e matrículas, situação das matrículas com barras de progresso e últimas matrículas
+- **Alunos** — listagem com busca por nome/ID e cadastro completo (dados pessoais, endereço, contato)
+- **Turmas** — listagem com ocupação de vagas, detalhe da turma e matrícula de alunos
+- **Boletim** — notas por avaliação, média calculada, status (Aprovado / Recuperação / Reprovado) e lançamento/atualização de notas
+- **Tema claro/escuro** — alternância persistida em `localStorage`
+- **Healthcheck** — endpoint `/health` que valida a conexão com o banco
 
-<br/>
+## Tecnologias
 
-```bash
-CodeByWesley@gestao-escolar-sql:~$ cat schema_overview.log
-> PROJETO:   Banco de Dados Escolar (Projeto de Estudo SQL)
-> DOMÍNIO:   Esquema de banco de dados relacional para um sistema de gestão escolar
-> FOCO:      Modelagem relacional, integridade referencial, normalização
->            e escrita de scripts SQL para criação de esquemas e consultas.
-```
+| Camada | Tecnologia |
+| :--- | :--- |
+| Linguagem | Python 3 |
+| Framework web | Flask |
+| ORM / Banco | SQLAlchemy + PyMySQL |
+| Banco de dados | MySQL 8.0 |
+| Containerização | Docker + Docker Compose |
+| Templates | Jinja2 |
+| Frontend | Bootstrap 5.3 (CDN), Bootstrap Icons |
+| Configuração | python-dotenv (`.env`) |
 
----
-
-### `// 01. ENTIDADES DO ESQUEMA RELACIONAL`
-
-| Entidade | Tabela / Escopo | Descrição na Modelagem |
-| :--- | :--- | :--- |
-| **Alunos** | `Students` | Cadastro centralizado dos estudantes matriculados na instituição[cite: 7]. |
-| **Cursos** | `Courses` | Catálogo de cursos e grades oferecidas pelo sistema escolar[cite: 7]. |
-| **Turmas** | `Classes` | Organização de turmas vinculadas aos respectivos cursos[cite: 7]. |
-| **Matrículas** | `Enrollments` | Tabela associativa que relaciona alunos às turmas/cursos, garantindo integridade referencial[cite: 7]. |
-
----
-
-### `// 02. CONCEITOS & BOAS PRATICAS APLICADAS`
-
-* **`▸ Modelagem Conceitual e Lógica:`** Definição clara de entidades, atributos, cardinalidades e relacionamentos (`1:N` e `N:N` resolvido via `Enrollments`).
-* **`▸ Integridade Referencial:`** Uso de chaves primárias (`PRIMARY KEY`) e chaves estrangeiras (`FOREIGN KEY`) para assegurar consistência entre alunos, cursos, turmas e matrículas[cite: 7].
-* **`▸ Scripts DDL & DML:`** Estruturação limpa de criação de tabelas (`CREATE TABLE`) e consultas relacionais (`SELECT`, `JOIN`).
-
----
-
-### `// 03. STACK & ESTRUTURA DO REPOSITORIO`
-
-<p align="center">
-  <img src="https://img.shields.io/badge/SQL-090514?style=for-the-badge&logo=microsoftsqlserver&logoColor=00F3FF" height="28"/>
-  <img src="https://img.shields.io/badge/MYSQL-090514?style=for-the-badge&logo=mysql&logoColor=FF007F" height="28"/>
-  <img src="https://img.shields.io/badge/MODELAGEM_RELACIONAL-090514?style=for-the-badge&logo=databricks&logoColor=00F3FF" height="28"/>
-</p>
+## Estrutura do projeto
 
 ```text
 gestao-escolar-sql/
-├── database/    # Diretório com scripts e artefatos do banco de dados
-├── schema.sql   # Script principal com a definição das tabelas e relacionamentos
-└── README.md    # Documentação do esquema relacional e objetivos de estudo
+├── .env.example            # Modelo das variáveis de ambiente
+├── .gitignore
+├── docker-compose.yml      # MySQL 8.0 + scripts de inicialização
+├── requirements.txt        # Dependências Python
+├── README.md
+├── database/
+│   ├── 01_schema.sql       # DDL — tabelas, índices e chaves estrangeiras
+│   ├── 02_seed.sql         # Dados fictícios para testes
+│   └── 03_queries.sql      # Consultas analíticas (JOINs, GROUP BY, CTEs)
+└── app/
+    ├── __init__.py
+    ├── app.py              # Rotas Flask
+    ├── database.py         # Engine/sessão SQLAlchemy
+    ├── static/style.css    # Estilos próprios do tema
+    └── templates/          # Páginas Jinja2 + macros compartilhadas
 ```
 
----
+## Modelo de dados
 
-<div align="center">
+O schema relacional (`database/01_schema.sql`) implementa as entidades:
 
-`CodeByWesley@gestao-escolar-sql
+- **alunos** — cadastro de estudantes (e-mail e CPF únicos)
+- **cursos** — catálogo de cursos com carga horária e nível
+- **turmas** — turmas vinculadas a cursos, salas e professores
+- **matriculas** — relacionamento N:N entre alunos e turmas (chave única aluno+turma)
+- **avaliacoes** — provas, trabalhos e atividades por turma
+- **notas** — notas por avaliação/matrícula (chave única avaliação+matrícula)
+- **salas**, **funcionarios**, **usuarios** — suporte à estrutura escolar
+
+## Como executar
+
+### 1. Subir o banco de dados
+
+```bash
+docker compose up -d
+```
+
+O MySQL 8.0 sobe na porta **3307** e executa automaticamente `01_schema.sql`, `02_seed.sql` e `03_queries.sql` na primeira inicialização (volume `mysql_data`).
+
+### 2. Configurar o ambiente Python
+
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### 3. Variáveis de ambiente
+
+```bash
+cp .env.example .env
+```
+
+Ajuste `DATABASE_URL` no `.env` conforme necessário (o padrão já aponta para o Docker: `localhost:3307`).
+
+### 4. Rodar a aplicação
+
+```bash
+python -m app.app
+```
+
+Acesse **http://localhost:5000** — verifique a conexão em `/health`.
+
+## Rotas
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| GET | `/` | Dashboard com indicadores |
+| GET/POST | `/alunos` | Listagem/busca e cadastro de alunos |
+| GET | `/turmas` | Listagem de turmas e ocupação |
+| GET/POST | `/turmas/<id>` | Detalhe da turma e novas matrículas |
+| GET | `/boletim` | Seletor de alunos |
+| GET | `/alunos/<id>/boletim` | Boletins do aluno por turma |
+| GET/POST | `/matriculas/<id>/boletim` | Notas, média e lançamento de avaliações |
+| GET | `/health` | Healthcheck da conexão com o banco |
+
+## Consultas SQL
+
+`database/03_queries.sql` contém exemplos de consultas analíticas sobre o schema: JOINs entre alunos/turmas/cursos, `GROUP BY` com agregações, CTEs, window functions (`RANK()`) e distribuição de notas por tipo de avaliação.

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Turmas — Gestão Escolar{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Turmas</h1>
+        <p class="subtitle">Cursos, turnos e ocupação de vagas</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Curso</th><th>Turno</th><th>Ano</th><th>Sem.</th>
+                    <th>Sala</th><th>Professor</th><th>Vagas</th><th>Matriculados</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for t in turmas %}
+            <tr>
+                <td>{{ t.nome_curso }}</td>
+                <td>{{ t.turno }}</td>
+                <td>{{ t.ano }}</td>
+                <td>{{ t.semestre }}</td>
+                <td>{{ t.sala }}</td>
+                <td>{{ t.professor }}</td>
+                <td>{{ t.vagas }}</td>
+                <td>
+                    <span class="badge {% if t.matriculados >= t.vagas %}bg-danger{% elif t.matriculados > 0 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                        {{ t.matriculados }}/{{ t.vagas }}
+                    </span>
+                </td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('turma_detalhe', turma_id=t.id_turma) }}">Detalhes</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">Nenhuma turma encontrada.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

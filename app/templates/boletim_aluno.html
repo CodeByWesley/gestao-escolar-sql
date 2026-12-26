@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_matricula, status_media %}
+{% block title %}Boletim — {{ aluno.nome_aluno }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Boletim — {{ aluno.nome_aluno }}</h1>
+        <p class="subtitle">Histórico de matrículas e desempenho</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('boletim') }}">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Curso</th><th>Ano/Sem.</th><th>Turno</th><th>Matrícula</th><th>Média</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for m in matriculas %}
+            <tr>
+                <td>{{ m.nome_curso }}</td>
+                <td>{{ m.ano }}/{{ m.semestre }}</td>
+                <td>{{ m.turno }}</td>
+                <td>{{ status_matricula(m.status) }}</td>
+                <td><strong>{{ m.media if m.media is not none else '—' }}</strong></td>
+                <td>{{ status_media(m.status_media) }}</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="{{ url_for('boletim_matricula', matricula_id=m.id_matricula) }}">Notas</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted text-center py-4">Aluno sem matrículas.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

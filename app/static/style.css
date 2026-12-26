@@ -1,0 +1,408 @@
+/* ==========================================================================
+   Gestão Escolar — visual sóbrio de sistema de secretaria
+   Acento único: azul-ardósia · Tipografia Inter · tabular-nums
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --accent: #2563eb;
+    --accent-strong: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+
+    --ink: #18191c;
+    --muted: #6b7280;
+    --line: #e2e4e8;
+    --surface: #ffffff;
+    --bg: #f4f5f7;
+
+    --sidebar-bg: #ffffff;
+    --sidebar-ink: #4b5563;
+    --sidebar-muted: #9ca3af;
+    --sidebar-active-bg: rgba(37, 99, 235, 0.08);
+
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+[data-bs-theme="dark"] {
+    --accent: #5b8def;
+    --accent-strong: #7ba0f4;
+    --accent-soft: rgba(91, 141, 239, 0.14);
+
+    --ink: #e6e7ea;
+    --muted: #9a9da6;
+    --line: #2b2d33;
+    --surface: #1c1d21;
+    --bg: #141416;
+
+    --sidebar-bg: #1c1d21;
+    --sidebar-ink: #9a9da6;
+    --sidebar-muted: #6b6e76;
+    --sidebar-active-bg: rgba(91, 141, 239, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 0.875rem;
+    color: var(--ink);
+    background-color: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, .h3, .h4, .display-6 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.num, .kpi-value, .status-pct, .table td:nth-child(n) {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Layout — sidebar + topbar
+   ========================================================================== */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 232px;
+    flex-shrink: 0;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1045;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--line);
+    color: var(--sidebar-ink);
+    transition: transform .2s ease;
+}
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.95rem 1.1rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+}
+.sidebar-brand i { color: var(--accent); font-size: 1rem; }
+
+.sidebar-nav { padding: 0.75rem 0.6rem; flex: 1; overflow-y: auto; }
+.sidebar-section {
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sidebar-muted);
+    padding: 0.85rem 0.55rem 0.3rem;
+}
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    margin: 1px 0;
+    border-radius: 6px;
+    color: var(--sidebar-ink);
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 500;
+    transition: background-color .12s ease, color .12s ease;
+}
+.sidebar-link i { width: 16px; text-align: center; color: var(--sidebar-muted); font-size: 0.9rem; }
+.sidebar-link:hover { background: rgba(128, 128, 128, 0.1); color: var(--ink); }
+.sidebar-link.active {
+    background: var(--sidebar-active-bg);
+    color: var(--accent);
+    font-weight: 600;
+}
+.sidebar-link.active i { color: var(--accent); }
+
+.sidebar-footer {
+    padding: 0.7rem 1.1rem;
+    font-size: 0.68rem;
+    color: var(--sidebar-muted);
+    border-top: 1px solid var(--line);
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(0, 0, 0, 0.45);
+}
+.sidebar-backdrop.show { display: block; }
+
+.app-body {
+    flex: 1;
+    min-width: 0;
+    margin-left: 232px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================================================
+   Topbar
+   ========================================================================== */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    height: 52px;
+    padding: 0 1.4rem;
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+}
+.topbar-title { font-size: 0.9rem; font-weight: 600; margin: 0; }
+.topbar-spacer { flex: 1; }
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+}
+.user-chip .avatar { width: 24px; height: 24px; font-size: 0.58rem; }
+
+.theme-toggle {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color .15s ease, border-color .15s ease;
+}
+.theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
+
+/* ==========================================================================
+   Conteúdo
+   ========================================================================== */
+.main { flex: 1; padding: 1.5rem 1.4rem 2.25rem; }
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+.page-header h1 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.1rem; }
+.page-header .subtitle { color: var(--muted); font-size: 0.8rem; margin: 0; }
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+.card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    background-color: var(--surface);
+}
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.6rem 0.95rem;
+}
+.card-body { padding: 0.95rem 1.1rem; }
+
+/* KPI cards — minimalistas */
+.kpi-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    height: 100%;
+}
+.kpi-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+}
+.kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.kpi-icon {
+    color: var(--muted);
+    font-size: 1rem;
+    opacity: 0.55;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Avatares (usados em listagens)
+   ========================================================================== */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    flex-shrink: 0;
+    user-select: none;
+}
+.avatar-md { width: 28px; height: 28px; font-size: 0.66rem; }
+.avatar-sm { width: 22px; height: 22px; font-size: 0.56rem; }
+
+.cell-user { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; }
+
+/* ==========================================================================
+   Badges de status — sóbrios
+   ========================================================================== */
+.badge {
+    font-weight: 600;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    padding: 0.4em 0.65em;
+    border-radius: 4px;
+}
+.badge-success { background-color: #e7f4ec !important; color: #2f6b45 !important; }
+.badge-warning { background-color: #faf0da !important; color: #8a5a12 !important; }
+.badge-danger  { background-color: #f9e7e7 !important; color: #9c3a3a !important; }
+.badge-info    { background-color: #e6edfb !important; color: #2d4f9e !important; }
+.badge-secondary { background-color: #eceef1 !important; color: #4b5563 !important; }
+
+[data-bs-theme="dark"] .badge-success { background-color: rgba(47, 107, 69, 0.35) !important;  color: #8fd3a8 !important; }
+[data-bs-theme="dark"] .badge-warning { background-color: rgba(138, 90, 18, 0.4) !important;  color: #eec878 !important; }
+[data-bs-theme="dark"] .badge-danger  { background-color: rgba(156, 58, 58, 0.4) !important;  color: #f0a8a8 !important; }
+[data-bs-theme="dark"] .badge-info    { background-color: rgba(45, 79, 158, 0.45) !important; color: #a9c0f0 !important; }
+[data-bs-theme="dark"] .badge-secondary { background-color: rgba(107, 110, 118, 0.4) !important; color: #c9ccd2 !important; }
+
+/* ==========================================================================
+   Painéis de status
+   ========================================================================== */
+.status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0;
+}
+.status-row + .status-row { border-top: 1px solid var(--line); }
+.status-row .status-name { width: 100px; font-size: 0.8rem; font-weight: 500; flex-shrink: 0; }
+.status-row .progress { flex: 1; height: 5px; border-radius: 999px; background: var(--line); }
+.status-row .progress-bar { border-radius: 999px; }
+.status-row .status-pct {
+    min-width: 88px;
+    text-align: right;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Tabelas — densidade de sistema real
+   ========================================================================== */
+.table { margin-bottom: 0; }
+.table thead th {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0.8rem;
+    white-space: nowrap;
+}
+.table td {
+    padding: 0.5rem 0.8rem;
+    vertical-align: middle;
+    border-color: var(--line);
+}
+.table-hover tbody tr { transition: background-color .1s ease; }
+
+/* ==========================================================================
+   Formulários
+   ========================================================================== */
+.form-label { font-weight: 500; font-size: 0.78rem; color: var(--muted); }
+.form-control, .form-select {
+    border-color: var(--line);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background-color: var(--surface);
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.15rem var(--accent-soft);
+}
+
+/* ==========================================================================
+   Botões e alertas
+   ========================================================================== */
+.btn { border-radius: 6px; font-weight: 500; font-size: 0.82rem; }
+.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--accent-strong);
+    --bs-btn-hover-border-color: var(--accent-strong);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--accent-strong);
+    --bs-btn-active-border-color: var(--accent-strong);
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--muted);
+    --bs-btn-border-color: var(--line);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: var(--muted);
+}
+.alert { border-radius: var(--radius); }
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.content-footer {
+    padding: 0.7rem 1.4rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    text-align: center;
+}
+
+/* ==========================================================================
+   Responsivo
+   ========================================================================== */
+@media (max-width: 991.98px) {
+    .sidebar { transform: translateX(-100%); box-shadow: 0 8px 30px rgba(0,0,0,0.18); }
+    .sidebar.show { transform: translateX(0); }
+    .app-body { margin-left: 0; }
+    .main { padding: 1.1rem 1rem 2rem; }
+    .topbar { padding: 0 1rem; }
+}

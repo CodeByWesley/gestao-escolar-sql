@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}Boletim — Gestão Escolar{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Boletim</h1>
+        <p class="subtitle">Selecione um aluno para consultar as notas por turma</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>ID</th><th>Aluno</th><th></th></tr></thead>
+            <tbody>
+            {% for a in alunos %}
+            <tr>
+                <td>{{ a.id_aluno }}</td>
+                <td><span class="cell-user">{{ avatar(a.nome_aluno) }}{{ a.nome_aluno }}</span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="{{ url_for('boletim_aluno', aluno_id=a.id_aluno) }}">Ver boletim</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">Nenhum aluno matriculado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

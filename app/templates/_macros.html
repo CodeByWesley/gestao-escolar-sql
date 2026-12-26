@@ -1,0 +1,28 @@
+{# Macros compartilhadas de UI #}
+
+{% macro status_matricula(s) %}
+    {% set cls = {
+        'Matriculada': 'badge-info',
+        'Concluida':   'badge-success',
+        'Trancada':    'badge-warning',
+        'Cancelada':   'badge-danger'
+    }.get(s, 'badge-secondary') %}
+    {% set label = {'Concluida': 'Concluída'}.get(s, s) %}
+    <span class="badge {{ cls }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro status_media(s) %}
+    {% set cls = {
+        'Aprovado':     'badge-success',
+        'Recuperação':  'badge-warning',
+        'Reprovado':    'badge-danger',
+        'Sem notas':    'badge-secondary'
+    }.get(s, 'badge-secondary') %}
+    <span class="badge {{ cls }}">{{ s }}</span>
+{% endmacro %}
+
+{% macro avatar(nome, size='md') %}
+    {% set partes = nome.split() %}
+    {% set ini = (partes[0][0] if partes else '?') ~ (partes[-1][0] if partes|length > 1 else '') %}
+    <span class="avatar avatar-{{ size }}" title="{{ nome }}">{{ ini|upper }}</span>
+{% endmacro %}
