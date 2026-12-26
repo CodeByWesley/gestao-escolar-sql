@@ -12,7 +12,8 @@ from app.database import get_db
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+# Fallback apenas para desenvolvimento local — em produção defina SECRET_KEY
+app.secret_key = os.environ.get("SECRET_KEY") or "dev-secret-change-me"
 
 STATUS_MATRICULA = ("Matriculada", "Trancada", "Cancelada", "Concluida")
 
@@ -321,4 +322,8 @@ def lancar_nota(matricula_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True)
+    debug = (
+        os.environ.get("FLASK_DEBUG") == "1"
+        or os.environ.get("DEBUG", "").lower() == "true"
+    )
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=debug)

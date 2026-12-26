@@ -30,7 +30,10 @@ Sistema web de gestão escolar com backend em **Flask**, banco de dados relacion
 gestao-escolar-sql/
 ├── .env.example            # Modelo das variáveis de ambiente
 ├── .gitignore
-├── docker-compose.yml      # MySQL 8.0 + scripts de inicialização
+├── .dockerignore
+├── Dockerfile              # Imagem de produção (python:3.12-slim + gunicorn)
+├── Procfile                # Start command para plataformas com buildpacks
+├── docker-compose.yml      # MySQL 8.0 + scripts de inicialização (dev local)
 ├── requirements.txt        # Dependências Python
 ├── README.md
 ├── database/
@@ -94,6 +97,36 @@ python -m app.app
 ```
 
 Acesse **http://localhost:5000** — verifique a conexão em `/health`.
+
+> Para desenvolvimento com auto-reload, defina `FLASK_DEBUG=1` no `.env` antes de rodar `python -m app.app`.
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Sim (produção) | URL SQLAlchemy do MySQL, ex.: `mysql+pymysql://user:pass@host:3306/db`. O prefixo `mysql://` também é aceito (convertido automaticamente) e `charset=utf8mb4` é adicionado se ausente |
+| `SECRET_KEY` | Sim (produção) | Chave secreta do Flask para sessões/flash messages |
+| `FLASK_DEBUG` / `DEBUG` | Não | `1` ou `true` habilita o modo debug apenas em dev local |
+| `PORT` | Não | Porta HTTP (o Gunicorn usa `${PORT:-5000}` automaticamente) |
+
+## Deploy em produção
+
+O projeto está pronto para deploy em plataformas como **Railway**, **Render** ou **Heroku**:
+
+- **`Dockerfile`** — imagem `python:3.12-slim` que instala `requirements.txt` e sobe o app via Gunicorn em `0.0.0.0:${PORT:-5000}`
+- **`Procfile`** — `web: gunicorn --bind 0.0.0.0:${PORT:-5000} app.app:app` (buildpacks)
+- **`.dockerignore`** — exclui `.venv`, `.env`, `.git`, caches e artefatos do build
+
+### Passos típicos (Railway/Render)
+
+1. Conecte o repositório GitHub à plataforma.
+2. Configure as variáveis de ambiente no painel:
+   - `DATABASE_URL` — string de conexão do MySQL gerenciada (ou a URL do container `docker-compose` se usar MySQL próprio)
+   - `SECRET_KEY` — valor aleatório forte
+   - `FLASK_DEBUG` — **não** definir (ou `0`) em produção
+3. A plataforma detecta o `Dockerfile` (ou usa o `Procfile`) e faz o deploy.
+
+> O `docker-compose.yml` é destinado apenas ao **ambiente local de desenvolvimento** — em produção use um MySQL gerenciado ou um serviço MySQL da própria plataforma.
 
 ## Rotas
 
